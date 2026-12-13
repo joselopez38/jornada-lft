@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de jornada · Reforma LFT 2026</title>
+<style>
+:root{
+  --fondo:#eef2f4; --papel:#ffffff; --tinta:#14232b; --suave:#566a75; --linea:#cdd7dc;
+  --ord:#0f6b6f; --ext:#c77700; --err:#b3261e; --errf:#fbe9e7; --adv:#8a5a00; --advf:#fff3dc;
+  --ok:#1b6b3a; --okf:#e4f3ea; --inf:#1d5c85; --inff:#e4f0f8;
+}
+@media (prefers-color-scheme: dark){
+  :root{--fondo:#0f1a20; --papel:#16252d; --tinta:#e5edf1; --suave:#9db0ba; --linea:#2c414c;
+    --ord:#4cc3c8; --ext:#f0a43a; --err:#ff9a90; --errf:#3b1f1c; --adv:#f4c26b; --advf:#3a2d12;
+    --ok:#7fd9a1; --okf:#17321f; --inf:#8cc4ea; --inff:#14303f;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;margin:0}
+h1{font-size:22px} h2{font-size:18px;margin-bottom:12px} h3{font-size:15px;margin-bottom:6px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--papel);border-right:1px solid var(--linea);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{margin-bottom:4px} aside p{color:var(--suave);font-size:13px;margin:0 0 18px}
+nav{display:flex;flex-direction:column;gap:4px;margin-bottom:20px}
+nav button{text-align:left;padding:9px 12px;border:0;border-left:3px solid transparent;background:none;color:var(--tinta);font:inherit;cursor:pointer;border-radius:0 6px 6px 0}
+nav button:hover{background:var(--fondo)}
+nav button[aria-selected="true"]{border-left-color:var(--ord);background:var(--fondo);font-weight:600}
+:focus-visible{outline:2px solid var(--inf);outline-offset:2px}
+.anio label{display:block;font-size:13px;color:var(--suave);margin-bottom:4px}
+main{padding:22px;max-width:1100px;width:100%}
+.nota{border-left:4px solid var(--inf);background:var(--inff);color:var(--inf);padding:8px 12px;border-radius:0 6px 6px 0;margin-bottom:16px;font-size:13.5px}
+.panel{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:16px;margin-bottom:16px}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--linea);border-radius:8px;overflow:hidden;background:var(--papel);margin-bottom:16px}
+.params div{padding:10px 12px;border-right:1px solid var(--linea)}
+.params div:last-child{border-right:0}
+.params b{display:block;font-family:Georgia,serif;font-size:22px}
+.params span{font-size:12px;color:var(--suave)}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--suave);margin-bottom:3px}
+input,select{width:100%;padding:8px;border:1px solid var(--linea);border-radius:6px;background:var(--fondo);color:var(--tinta);font:inherit}
+input[type=checkbox]{width:auto;margin-right:6px}
+.check{display:flex;align-items:center;color:var(--tinta);font-size:14px;margin-top:8px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button.btn{padding:8px 14px;border-radius:6px;border:1px solid var(--ord);background:var(--ord);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme: dark){button.btn{color:#08171a}}
+button.sec{background:transparent;color:var(--ord)}
+button.pel{background:transparent;color:var(--err);border-color:var(--err)}
+button.btn:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--suave);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.al{padding:6px 10px;border-radius:6px;margin:5px 0;font-size:13.5px}
+.al.error{background:var(--errf);color:var(--err)} .al.advertencia{background:var(--advf);color:var(--adv)}
+.al.info{background:var(--inff);color:var(--inf)} .al.ok{background:var(--okf);color:var(--ok)}
+.etq{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.etq.ok{background:var(--okf);color:var(--ok)} .etq.no{background:var(--errf);color:var(--err)} .etq.adv{background:var(--advf);color:var(--adv)}
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}
+.metrica{border:1px solid var(--linea);border-radius:6px;padding:8px 10px}
+.metrica b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.metrica span{font-size:12px;color:var(--suave)}
+.metrica.mal{border-color:var(--err)} .metrica.mal b{color:var(--err)}
+/* Tira semanal: una barra por día con la línea de 12 h */
+.tira{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:200px;position:relative;padding:16px 4px 22px;margin:14px 0 6px;border-bottom:1px solid var(--linea)}
+.tira .linea12{position:absolute;left:0;right:0;border-top:1px dashed var(--err);pointer-events:none}
+.tira .linea12 span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--err)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.col .barra{display:flex;flex-direction:column-reverse;width:100%;min-height:0}
+.col .o{background:var(--ord)} .col .e{background:var(--ext)} .col .x{background:var(--err)}
+.col small{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--suave)}
+.col .val{text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.leyenda{font-size:12.5px;color:var(--suave);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.leyenda i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
+pre{background:var(--fondo);border:1px solid var(--linea);border-radius:6px;padding:10px;max-height:340px;overflow:auto;font-size:12.5px}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr} aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linea)}
+  nav{flex-direction:row;flex-wrap:wrap} nav button{border-left:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+  nav button[aria-selected="true"]{border-bottom-color:var(--ord)} main{padding:14px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Registro de jornada</h1>
+    <p>Reforma a la LFT · DOF 01/05/2026</p>
+    <nav role="tablist" aria-label="Secciones">
+      <button role="tab" data-tab="trab" aria-selected="true">Trabajadores</button>
+      <button role="tab" data-tab="jor" aria-selected="false">Captura de jornada</button>
+      <button role="tab" data-tab="rep" aria-selected="false">Reporte semanal</button>
+      <button role="tab" data-tab="exp" aria-selected="false">Exportación</button>
+    </nav>
+    <div class="anio">
+      <label for="anio">Año de cálculo</label>
+      <select id="anio">
+        <option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+        <option value="2029">2029</option><option value="2030">2030 en adelante</option>
+      </select>
+    </div>
+  </aside>
+
+  <main>
+    <div class="nota"><b>Transitorio Séptimo:</b> la reducción gradual de la jornada no implica reducción de salarios ni de prestaciones. El salario diario se mantiene íntegro.</div>
+    <div id="params" class="params" aria-live="polite"></div>
+    <div id="global-msg"></div>
+
+    <!-- TRABAJADORES -->
+    <section id="tab-trab">
+      <div class="panel">
+        <h2>Alta y edición de trabajadores</h2>
+        <input type="hidden" id="w_id">
+        <div class="campos">
+          <div><label for="w_nombre">Nombre</label><input id="w_nombre" autocomplete="off"></div>
+          <div><label for="w_salario">Salario diario (MXN)</label><input id="w_salario" type="number" min="0" step="0.01"></div>
+          <div><label for="w_tipo">Tipo de jornada (Art. 61)</label>
+            <select id="w_tipo"><option value="diurna">Diurna (8 h)</option><option value="nocturna">Nocturna (7 h)</option><option value="mixta">Mixta (7.5 h)</option></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="w_acuerdo">Acuerdo de distribución de jornada registrado (Art. 58)</label>
+        <div id="w_msg"></div>
+        <div class="acciones">
+          <button class="btn" id="w_guardar">Guardar trabajador</button>
+          <button class="btn sec" id="w_limpiar">Limpiar formulario</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Trabajadores registrados</h2>
+        <div class="scroll"><table id="w_tabla"></table></div>
+      </div>
+    </section>
+
+    <!-- CAPTURA -->
+    <section id="tab-jor" hidden>
+      <div class="panel">
+        <h2>Captura de jornada diaria</h2>
+        <div class="campos">
+          <div><label for="j_trab">Trabajador</label><select id="j_trab"></select></div>
+          <div><label for="j_fecha">Fecha</label><input id="j_fecha" type="date"></div>
+          <div><label for="j_ini">Hora de inicio</label><input id="j_ini" type="time" value="08:00"></div>
+          <div><label for="j_fin">Hora de fin</label><input id="j_fin" type="time" value="17:00"></div>
+          <div><label for="j_pausa">Pausa no laborada (min)</label><input id="j_pausa" type="number" min="0" max="720" step="5" value="60"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="j_desc">Día de descanso con goce de salario íntegro (Art. 69)</label>
+        <label class="check"><input type="checkbox" id="j_acuerdo" checked>Hay acuerdo/conformidad entre persona empleadora y trabajadora (Art. 132 fr. XXXIV)</label>
+        <div style="margin-top:10px"><label for="j_notas">Notas</label><input id="j_notas" maxlength="500"></div>
+        <div id="j_msg"></div>
+        <div class="acciones"><button class="btn" id="j_guardar">Guardar jornada</button></div>
+        <p style="font-size:13px;color:var(--suave);margin-bottom:0">Art. 68: nadie está obligado a exceder los límites permitidos. Las jornadas que cruzan la medianoche se asignan a la fecha de inicio.</p>
+      </div>
+      <div class="panel">
+        <h2>Jornadas registradas</h2>
+        <div class="campos" style="margin-bottom:10px">
+          <div><label for="l_trab">Trabajador</label><select id="l_trab"></select></div>
+          <div><label for="l_desde">Desde</label><input id="l_desde" type="date"></div>
+          <div><label for="l_hasta">Hasta</label><input id="l_hasta" type="date"></div>
+        </div>
+        <div class="scroll"><table id="j_tabla"></table></div>
+      </div>
+    </section>
+
+    <!-- REPORTE -->
+    <section id="tab-rep" hidden>
+      <div class="panel">
+        <h2>Reporte semanal</h2>
+        <div class="campos">
+          <div><label for="r_trab">Trabajador</label><select id="r_trab"></select></div>
+          <div><label for="r_fecha">Semana que contiene la fecha (lunes a domingo)</label><input id="r_fecha" type="date"></div>
+        </div>
+        <div class="acciones"><button class="btn" id="r_generar">Generar reporte</button></div>
+      </div>
+      <div id="r_salida"></div>
+    </section>
+
+    <!-- EXPORTACIÓN -->
+    <section id="tab-exp" hidden>
+      <div class="panel">
+        <h2>Exportación electrónica para autoridad o auditoría</h2>
+        <p style="margin-top:0;color:var(--suave)">Incluye hora de inicio y fin por persona trabajadora e indicador de acuerdo entre las partes (Art. 132 fr. XXXIV; Transitorio Quinto).</p>
+        <div class="campos">
+          <div><label for="e_trab">Trabajador</label><select id="e_trab"></select></div>
+          <div><label for="e_desde">Desde</label><input id="e_desde" type="date"></div>
+          <div><label for="e_hasta">Hasta</label><input id="e_hasta" type="date"></div>
+        </div>
+        <div id="e_msg"></div>
+        <div class="acciones">
+          <button class="btn sec" id="e_ver">Ver vista previa JSON</button>
+          <button class="btn" id="e_json">Descargar JSON</button>
+          <button class="btn" id="e_csv">Descargar CSV</button>
+        </div>
+        <pre id="e_prev" hidden></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (n) => "$" + Number(n).toLocaleString("es-MX", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const TIPOS = {diurna: "Diurna (8 h)", nocturna: "Nocturna (7 h)", mixta: "Mixta (7.5 h)"};
+let trabajadores = [];
+
+async function api(ruta, opciones = {}) {
+  const init = {method: opciones.method || "GET", headers: {}};
+  if (opciones.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opciones.body); }
+  const res = await fetch(ruta, init);
+  const tipo = res.headers.get("content-type") || "";
+  const datos = tipo.includes("json") ? await res.json() : await res.text();
+  if (!res.ok) { const e = new Error((datos && datos.error) || "Error de servidor"); e.datos = datos; throw e; }
+  return datos;
+}
+function avisos(lista) { return lista.map((a) => `<div class="al ${a.nivel || "error"}">${esc(a.mensaje)}</div>`).join(""); }
+function mostrarError(destino, e) {
+  const d = e.datos || {};
+  const lista = [{nivel: "error", mensaje: e.message}].concat((d.errores || []).map((x) => ({nivel: "error", mensaje: x.mensaje})));
+  $(destino).innerHTML = avisos(lista);
+}
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  ["trab","jor","rep","exp"].forEach((t) => { $("tab-" + t).hidden = t !== b.dataset.tab; });
+  if (b.dataset.tab === "jor") cargarJornadas();
+}));
+
+/* ---------- parámetros ---------- */
+async function cargarParametros() {
+  try {
+    const p = await api("/api/parametros?anio=" + $("anio").value);
+    const celdas = [
+      [p.horas_ordinarias_semanales + " h", "Jornada ordinaria semanal (Art. 59)"],
+      [p.horas_extra_tope_100 + " h", "Extras al 100% por semana (Art. 66)"],
+      [p.horas_extra_adicional_200 + " h", "Extras adicionales al 200% (Art. 68)"],
+      [p.max_diario_total + " h", "Máximo diario, ordinaria + extra (Art. 68)"],
+      ["25%", "Prima dominical mínima (Art. 71)"],
+      ["6 : 1", "Un descanso por cada 6 días trabajados (Art. 69)"],
+    ];
+    $("params").innerHTML = celdas.map((c) => `<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("");
+    $("global-msg").innerHTML = "";
+  } catch (e) {
+    $("global-msg").innerHTML = avisos([{nivel: "error", mensaje: "No se pudieron cargar los parámetros: " + e.message}]);
+  }
+}
+$("anio").addEventListener("change", cargarParametros);
+
+/* ---------- trabajadores ---------- */
+function llenarSelects() {
+  const opts = trabajadores.map((t) => `<option value="${t.id}">${esc(t.nombre)}</option>`).join("");
+  const conTodos = '<option value="">Todos</option>' + opts;
+  const mantener = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some((o) => o.value === v)) $(id).value = v; };
+  mantener("j_trab", opts || '<option value="">Registre un trabajador primero</option>');
+  mantener("l_trab", conTodos); mantener("r_trab", conTodos); mantener("e_trab", conTodos);
+}
+async function cargarTrabajadores() {
+  trabajadores = await api("/api/trabajadores");
+  $("w_tabla").innerHTML = `<tr><th>Nombre</th><th class="num">Salario diario</th><th class="num">Salario por hora</th><th>Jornada</th><th>Acuerdo</th><th></th></tr>` +
+    (trabajadores.map((t) => {
+      const ref = {diurna: 8, nocturna: 7, mixta: 7.5}[t.tipo_jornada];
+      return `<tr><td>${esc(t.nombre)}</td><td class="num">${money(t.salario_diario)}</td><td class="num">${money(t.salario_diario / ref)}</td>
+        <td>${TIPOS[t.tipo_jornada]}</td><td><span class="etq ${t.acuerdo_registrado ? "ok" : "no"}">${t.acuerdo_registrado ? "Registrado" : "Sin registrar"}</span></td>
+        <td><button class="btn sec" data-edit="${t.id}">Editar</button></td></tr>`;
+    }).join("") || `<tr><td colspan="6">Aún no hay trabajadores. Complete el formulario para agregar el primero.</td></tr>`);
+  llenarSelects();
+}
+$("w_tabla").addEventListener("click", (ev) => {
+  const id = ev.target.dataset && ev.target.dataset.edit; if (!id) return;
+  const t = trabajadores.find((x) => String(x.id) === id); if (!t) return;
+  $("w_id").value = t.id; $("w_nombre").value = t.nombre; $("w_salario").value = t.salario_diario;
+  $("w_tipo").value = t.tipo_jornada; $("w_acuerdo").checked = t.acuerdo_registrado; $("w_nombre").focus();
+});
+function limpiarTrabajador() {
+  ["w_id","w_nombre","w_salario"].forEach((i) => { $(i).value = ""; });
+  $("w_tipo").value = "diurna"; $("w_acuerdo").checked = false; $("w_msg").innerHTML = "";
+}
+$("w_limpiar").addEventListener("click", limpiarTrabajador);
+$("w_guardar").addEventListener("click", async () => {
+  const btn = $("w_guardar"); btn.disabled = true;
+  try {
+    await api("/api/trabajadores", {method: "POST", body: {
+      id: $("w_id").value || undefined, nombre: $("w_nombre").value, salario_diario: Number($("w_salario").value),
+      tipo_jornada: $("w_tipo").value, acuerdo_registrado: $("w_acuerdo").checked}});
+    limpiarTrabajador(); $("w_msg").innerHTML = avisos([{nivel: "ok", mensaje: "Trabajador guardado."}]);
+    await cargarTrabajadores();
+  } catch (e) { mostrarError("w_msg", e); } finally { btn.disabled = false; }
+});
+
+/* ---------- jornadas ---------- */
+$("j_desc").addEventListener("change", () => { const d = $("j_desc").checked; ["j_ini","j_fin","j_pausa"].forEach((i) => { $(i).disabled = d; }); });
+$("j_guardar").addEventListener("click", async () => {
+  const btn = $("j_guardar"); btn.disabled = true;
+  try {
+    const r = await api("/api/jornadas", {method: "POST", body: {
+      trabajador_id: Number($("j_trab").value), fecha: $("j_fecha").value, hora_inicio: $("j_ini").value, hora_fin: $("j_fin").value,
+      pausa_minutos: Number($("j_pausa").value) || 0, es_descanso: $("j_desc").checked, acuerdo_partes: $("j_acuerdo").checked,
+      notas: $("j_notas").value, anio: Number($("anio").value)}});
+    const t = r.totales_semana;
+    const resumen = {nivel: "ok", mensaje: `Jornada guardada. Semana: ${t.horas_ordinarias} h ordinarias, ${t.horas_extra_100} h extra al 100%, ${t.horas_extra_200} h extra al 200%.`};
+    $("j_msg").innerHTML = avisos([resumen].concat(r.alertas));
+    $("j_notas").value = "";
+    await cargarJornadas();
+  } catch (e) {
+    mostrarError("j_msg", e);
+    if (e.datos && e.datos.alertas) $("j_msg").innerHTML += avisos(e.datos.alertas);
+  } finally { btn.disabled = false; }
+});
+async function cargarJornadas() {
+  const q = new URLSearchParams();
+  if ($("l_trab").value) q.set("trabajadorId", $("l_trab").value);
+  if ($("l_desde").value) q.set("desde", $("l_desde").value);
+  if ($("l_hasta").value) q.set("hasta", $("l_hasta").value);
+  try {
+    const filas = await api("/api/jornadas?" + q.toString());
+    $("j_tabla").innerHTML = `<tr><th>Fecha</th><th>Trabajador</th><th>Inicio</th><th>Fin</th><th class="num">Pausa</th><th class="num">Horas</th><th>Acuerdo</th><th>Notas</th><th></th></tr>` +
+      (filas.map((r) => `<tr><td>${esc(r.fecha)}</td><td>${esc(r.trabajador)}</td>
+        <td>${r.es_descanso ? "" : esc(r.hora_inicio)}</td><td>${r.es_descanso ? "" : esc(r.hora_fin)}</td>
+        <td class="num">${r.es_descanso ? "" : r.pausa_minutos + " min"}</td>
+        <td class="num">${r.es_descanso ? '<span class="etq ok">Descanso</span>' : r.horas}</td>
+        <td><span class="etq ${r.acuerdo_partes ? "ok" : "no"}">${r.acuerdo_partes ? "Con acuerdo" : "Sin acuerdo"}</span></td>
+        <td>${esc(r.notas || "")}</td><td><button class="btn pel" data-del="${r.id}">Eliminar</button></td></tr>`).join("")
+      || `<tr><td colspan="9">No hay jornadas con estos filtros.</td></tr>`);
+  } catch (e) { $("j_tabla").innerHTML = `<tr><td>${esc(e.message)}</td></tr>`; }
+}
+["l_trab","l_desde","l_hasta"].forEach((i) => $(i).addEventListener("change", cargarJornadas));
+$("j_tabla").addEventListener("click", async (ev) => {
+  const id = ev.target.dataset && ev.target.dataset.del; if (!id) return;
+  if (!confirm("¿Eliminar este registro de jornada?")) return;
+  try { await api("/api/jornadas/" + id, {method: "DELETE"}); await cargarJornadas(); }
+  catch (e) { mostrarError("j_msg", e); }
+});
+
+/* ---------- reporte semanal ---------- */
+function tira(dias, limiteDiario) {
+  const escala = Math.max(14, ...dias.map((d) => d.horas)) ;
+  return `<div class="leyenda"><span><i style="background:var(--ord)"></i>Ordinarias</span><span><i style="background:var(--ext)"></i>Extraordinarias</span><span><i style="background:var(--err)"></i>Sobre 12 h</span></div>
+  <div class="tira" role="img" aria-label="Horas por día de la semana"><div class="linea12" style="top:calc(16px + (100% - 38px) * ${1 - limiteDiario / escala})"><span>${limiteDiario} h</span></div>
+  ${dias.map((d) => {
+    const sobre = Math.max(0, d.horas - limiteDiario);
+    const extraNormal = Math.max(0, d.extras - sobre);
+    return `<div class="col"><div class="val">${d.horas || ""}</div><div class="barra" style="height:${(d.horas / escala * 100).toFixed(2)}%">
+      <div class="o" style="flex:${d.ordinarias}"></div><div class="e" style="flex:${extraNormal}"></div><div class="x" style="flex:${sobre}"></div></div>
+      <small>${esc(d.dia)} ${esc(d.fecha.slice(8))}</small></div>`;
+  }).join("")}</div>`;
+}
+function tarjeta(rep, params) {
+  const t = rep.totales, tr = rep.trabajador;
+  const m = (v, l, mal) => `<div class="metrica ${mal ? "mal" : ""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+  const hayProblema = rep.alertas.some((a) => a.nivel === "error" || a.nivel === "advertencia");
+  return `<div class="panel"><h2>${esc(tr.nombre)} <span class="etq ${tr.acuerdo_registrado ? "ok" : "no"}">${tr.acuerdo_registrado ? "Acuerdo registrado" : "Sin acuerdo registrado"}</span></h2>
+    <div style="color:var(--suave);font-size:13px">${TIPOS[tr.tipo_jornada]} · ${money(tr.salario_diario)} por día · ${money(t.salario_hora)} por hora · tope diario ordinario aplicado: ${rep.tope_diario_ordinario_aplicado} h</div>
+    ${tira(rep.dias, params.max_diario_total)}
+    <div class="metricas">
+      ${m(t.horas_ordinarias + " h", "Ordinarias (límite " + t.limite_ordinarias_semanales + " h)")}
+      ${m(t.horas_extra_100 + " h", "Extras al 100% (tope " + params.horas_extra_tope_100 + " h)")}
+      ${m(t.horas_extra_200 + " h", "Extras al 200% (máx. " + params.horas_extra_adicional_200 + " h)")}
+      ${m(t.horas_exceso_no_permitido + " h", "Exceso no permitido", t.horas_exceso_no_permitido > 0)}
+      ${m(t.horas_total + " h", "Total semanal")}
+      ${m(t.max_horas_en_un_dia + " h", "Máximo en un día (límite " + params.max_diario_total + " h)", t.max_horas_en_un_dia > params.max_diario_total)}
+      ${m(t.max_dias_consecutivos, "Días consecutivos trabajados", t.max_dias_consecutivos > 6)}
+      ${m(t.domingos_trabajados, "Domingos trabajados")}
+      ${m(money(t.prima_dominical), "Prima dominical (25%)")}
+      ${m(money(t.pago_extras), "Pago de horas extra (100%: x2, 200%: x3)")}
+    </div>
+    <div class="scroll"><table><tr><th>Día</th><th>Fecha</th><th class="num">Horas</th><th class="num">Ordinarias</th><th class="num">Extras</th><th class="num">Racha</th><th>Observación</th></tr>
+    ${rep.dias.map((d) => `<tr><td>${esc(d.dia)}</td><td>${esc(d.fecha)}</td><td class="num">${d.horas}</td><td class="num">${d.ordinarias}</td><td class="num">${d.extras}</td><td class="num">${d.racha || "-"}</td>
+      <td>${d.es_descanso ? '<span class="etq ok">Descanso con goce</span> ' : ""}${d.es_domingo && d.horas > 0 ? '<span class="etq adv">Prima dominical</span> ' : ""}${d.horas > params.max_diario_total ? '<span class="etq no">Más de 12 h</span>' : ""}${!d.registros ? '<span style="color:var(--suave)">sin registro</span>' : ""}</td></tr>`).join("")}</table></div>
+    <div style="margin-top:10px">${hayProblema ? "" : '<div class="al ok">Sin incumplimientos en la semana.</div>'}${avisos(rep.alertas)}
+      <div class="al info">${esc(rep.nota_transitorio_septimo)}</div></div></div>`;
+}
+$("r_generar").addEventListener("click", async () => {
+  const btn = $("r_generar"); btn.disabled = true;
+  const q = new URLSearchParams({semanaInicio: $("r_fecha").value, anio: $("anio").value});
+  if ($("r_trab").value) q.set("trabajadorId", $("r_trab").value);
+  try {
+    const d = await api("/api/reporte-semanal?" + q.toString());
+    $("r_salida").innerHTML = `<p><b>Semana:</b> ${esc(d.semana_inicio)} al ${esc(d.semana_fin)} · <b>Año de cálculo:</b> ${d.anio_calculo >= 2030 ? "2030 en adelante" : d.anio_calculo}</p>` +
+      (d.reportes.map((r) => tarjeta(r, d.parametros)).join("") || '<div class="panel">No hay trabajadores registrados.</div>');
+  } catch (e) { $("r_salida").innerHTML = `<div class="panel">${avisos([{nivel: "error", mensaje: e.message}])}</div>`; }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- exportación ---------- */
+function consultaExport(extra) {
+  const q = new URLSearchParams(extra || {});
+  if ($("e_trab").value) q.set("trabajadorId", $("e_trab").value);
+  if ($("e_desde").value) q.set("desde", $("e_desde").value);
+  if ($("e_hasta").value) q.set("hasta", $("e_hasta").value);
+  return "/api/exportar-electronico?" + q.toString();
+}
+async function descargar(formato) {
+  try {
+    const res = await fetch(consultaExport({formato}));
+    if (!res.ok) { const j = await res.json(); throw new Error(j.error || "Error al exportar"); }
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "registro_jornada_" + hoy() + "." + formato;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $("e_msg").innerHTML = avisos([{nivel: "ok", mensaje: "Archivo " + formato.toUpperCase() + " generado."}]);
+  } catch (e) { $("e_msg").innerHTML = avisos([{nivel: "error", mensaje: e.message}]); }
+}
+$("e_json").addEventListener("click", () => descargar("json"));
+$("e_csv").addEventListener("click", () => descargar("csv"));
+$("e_ver").addEventListener("click", async () => {
+  try {
+    const d = await api(consultaExport({formato: "json"}));
+    $("e_prev").hidden = false; $("e_prev").textContent = JSON.stringify(d, null, 2);
+    $("e_msg").innerHTML = avisos([{nivel: "info", mensaje: d.total_registros + " registro(s) en la exportación."}]);
+  } catch (e) { $("e_msg").innerHTML = avisos([{nivel: "error", mensaje: e.message}]); }
+});
+
+/* ---------- inicio ---------- */
+(async function iniciar() {
+  $("anio").value = Math.min(Math.max(new Date().getFullYear(), 2026), 2030);
+  $("j_fecha").value = hoy(); $("r_fecha").value = hoy();
+  await cargarParametros();
+  try { await cargarTrabajadores(); await cargarJornadas(); }
+  catch (e) { $("global-msg").innerHTML = avisos([{nivel: "error", mensaje: "No hay conexión con el servidor o la base de datos: " + e.message}]); }
+})();
+</script>
+</body>
+</html>
