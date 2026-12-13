@@ -1,0 +1,20 @@
+{
+  "name": "jornada-lft",
+  "version": "1.0.0",
+  "description": "Registro electrónico y control de jornada laboral conforme al Decreto DOF 01/05/2026 (reforma a la LFT)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test servicios/calculadoraJornada.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}
